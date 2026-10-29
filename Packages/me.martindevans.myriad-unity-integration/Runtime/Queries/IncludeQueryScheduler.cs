@@ -15,6 +15,19 @@ namespace Myriad.ECS.Worlds
 	/// </summary>
 	/// <returns>The query builder</returns>
 	// ReSharper disable once UnusedTypeParameter (Justification: Used for checking the query against the type signature)
+	public static QueryBuilder IncludeScheduledQuery<TQ, T0>(this QueryBuilder builder)
+		where TQ : WorldJobExtensions.IJobQueryScheduler<T0>
+		where T0 : struct, IComponent
+	{
+		builder.Include<T0>();
+
+		return builder;
+	}
+	/// <summary>
+	/// Include only entities which have all of these components
+	/// </summary>
+	/// <returns>The query builder</returns>
+	// ReSharper disable once UnusedTypeParameter (Justification: Used for checking the query against the type signature)
 	public static QueryBuilder IncludeScheduledQuery<TQ, T0, T1>(this QueryBuilder builder)
 		where TQ : WorldJobExtensions.IJobQueryScheduler<T0, T1>
 		where T0 : struct, IComponent
@@ -447,5 +460,3 @@ namespace Myriad.ECS.Worlds
 	}
 	}
 }
-
-

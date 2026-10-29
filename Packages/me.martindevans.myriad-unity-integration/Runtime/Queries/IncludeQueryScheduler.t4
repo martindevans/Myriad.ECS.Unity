@@ -19,7 +19,7 @@ namespace Myriad.ECS.Worlds
 {
     public static class QueryBuilderExtensions
     {
-<# for (var i = 2; i <= PARAM_COUNT; i++)
+<# for (var i = 1; i <= PARAM_COUNT; i++)
 {
 	var type_params = string.Join(", ", Enumerable.Range(0, i).Select(x => "T" + x));
 #>
