@@ -554,6 +554,12 @@
             </summary>
             <param name="entity"></param>
         </member>
+        <member name="M:Myriad.ECS.Command.CommandBuffer.Delete(Myriad.ECS.Entity)">
+            <summary>
+            Delete an entity
+            </summary>
+            <param name="entity"></param>
+        </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Delete(System.Collections.Generic.List{Myriad.ECS.Entity})">
             <summary>
             Bulk delete entities
@@ -666,12 +672,35 @@
             Collection of components of all different types, keyed by ComponentID, involves no boxing
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Command.ComponentSetterCollection.Dispose(System.Collections.Generic.Dictionary{Myriad.ECS.IDs.ComponentID,Myriad.ECS.Command.ComponentSetterCollection.SetterId},Myriad.ECS.Command.LazyCommandBuffer@)">
+        <member name="M:Myriad.ECS.Command.ComponentSetterCollection.Overwrite``1(Myriad.ECS.Command.ComponentSetterCollection.SetterId,``0)">
+            <summary>
+            Overwrite a setter with a new value
+            </summary>
+            <typeparam name="T"></typeparam>
+            <param name="index"></param>
+            <param name="value"></param>
+        </member>
+        <member name="M:Myriad.ECS.Command.ComponentSetterCollection.Discard``1(``0)">
+            <summary>
+            Store a specific value in the setters list, this value has been discarded and will be disposed of
+            </summary>
+            <typeparam name="T"></typeparam>
+            <param name="value"></param>
+        </member>
+        <member name="M:Myriad.ECS.Command.ComponentSetterCollection.Abandon``1(Myriad.ECS.Command.ComponentSetterCollection.SetterId)">
+            <summary>
+            Abandon a setter index, indicating that it will never be used
+            </summary>
+            <typeparam name="T"></typeparam>
+            <param name="index"></param>
+        </member>
+        <member name="M:Myriad.ECS.Command.ComponentSetterCollection.Dispose(System.Collections.Generic.Dictionary{Myriad.ECS.IDs.ComponentID,Myriad.ECS.Command.ComponentSetterCollection.SetterId},Myriad.ECS.Command.LazyCommandBuffer@,System.Boolean)">
             <summary>
             Dispose all disposable components specified by the given sorted list
             </summary>
             <param name="sets"></param>
             <param name="buffer"></param>
+            <param name="clear">Should the dictionary be cleared</param>
         </member>
         <member name="M:Myriad.ECS.Command.ComponentSetterCollection.DisposeAllOverwritten(Myriad.ECS.Command.LazyCommandBuffer@)">
             <summary>
