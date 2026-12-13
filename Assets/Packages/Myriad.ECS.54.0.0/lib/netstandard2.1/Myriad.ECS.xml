@@ -499,8 +499,11 @@
         </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Playback">
             <summary>
-            Apply all of the operations in this buffer to the <see cref="P:Myriad.ECS.Command.CommandBuffer.World"/>
+            Apply all of the operations in this buffer to the <see cref="P:Myriad.ECS.Command.CommandBuffer.World"/>.
             </summary>
+            <remarks>If an exception is thrown during playing the world is in an unknown state
+            with some of the changes applied and some not. The CommandBuffer is cleared and is
+            safe to re-use.</remarks>
             <returns></returns>
         </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Clear">
@@ -550,8 +553,9 @@
         </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Delete(Myriad.ECS.EntityId)">
             <summary>
-            Delete an entity
+            Delete an entity.
             </summary>
+            <remarks>These entity IDs <b>must</b> be from this world, this is not checked.</remarks>
             <param name="entity"></param>
         </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Delete(Myriad.ECS.Entity)">
@@ -570,6 +574,7 @@
             <summary>
             Bulk delete entities
             </summary>
+            <remarks>These entity IDs <b>must</b> be from this world, this is not checked.</remarks>
             <param name="entities"></param>
         </member>
         <member name="M:Myriad.ECS.Command.CommandBuffer.Delete(Myriad.ECS.Queries.QueryDescription)">
@@ -2580,15 +2585,6 @@
             </summary>
             <param name="world"></param>
             <param name="id"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Myriad.ECS.Extensions.EnumeratorExtensions.Skip``1(``0@,System.Int32)">
-            <summary>
-            Skip N items in a enumerator
-            </summary>
-            <typeparam name="TEnumerator"></typeparam>
-            <param name="enumerator"></param>
-            <param name="count"></param>
             <returns></returns>
         </member>
         <member name="M:Myriad.ECS.Extensions.ReorderBuffer.ApplyReorderInPlace``2(``0,System.Span{``1})">
@@ -7172,31 +7168,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``2(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``3(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -7298,32 +7269,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``3(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -7441,33 +7386,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``4(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -7601,34 +7519,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``5(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``6(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -7748,35 +7638,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``6(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -7922,36 +7783,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``7(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``8(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -8083,37 +7914,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``8(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -8271,38 +8071,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``9(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``10(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -8446,39 +8214,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``10(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -8648,40 +8383,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``11(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``12(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -8837,41 +8538,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``12(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -9053,42 +8719,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``13(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <typeparam name="T11">Component 11 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``14(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -9256,43 +8886,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``14(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <typeparam name="T11">Component 11 to include in query</typeparam>
-            <typeparam name="T12">Component 12 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -9486,44 +9079,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``15(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <typeparam name="T11">Component 11 to include in query</typeparam>
-            <typeparam name="T12">Component 12 to include in query</typeparam>
-            <typeparam name="T13">Component 13 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``16(Myriad.ECS.Queries.QueryDescription,System.Boolean)">
             <summary>
             Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>.
@@ -9703,45 +9258,6 @@
             struct will be persistent. This can allow values from one entity to be accessed by
             the next entity, or after the entire Execute call is complete.
             </param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``16(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <typeparam name="T11">Component 11 to include in query</typeparam>
-            <typeparam name="T12">Component 12 to include in query</typeparam>
-            <typeparam name="T13">Component 13 to include in query</typeparam>
-            <typeparam name="T14">Component 14 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
             <param name="query">
             Optional query to filter by. If non-null this <b>must</b> Include all of the component
             types specified in the type signature of this call!
@@ -9947,46 +9463,6 @@
             </param>
             <returns>The number of entities discovered by this query</returns>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.Execute``17(``0@,Myriad.ECS.Queries.QueryDescription@,Myriad.ECS.Queries.Cursor)">
-            <summary>
-            Execute a query, optionally filtering by a <see cref="T:Myriad.ECS.Queries.QueryDescription"/>. Using a cursor to early exit
-            and resume execution.
-            </summary>
-            <typeparam name="TQ">The type of the query to execute for every entity.</typeparam>
-            <typeparam name="T0">Component 0 to include in query</typeparam>
-            <typeparam name="T1">Component 1 to include in query</typeparam>
-            <typeparam name="T2">Component 2 to include in query</typeparam>
-            <typeparam name="T3">Component 3 to include in query</typeparam>
-            <typeparam name="T4">Component 4 to include in query</typeparam>
-            <typeparam name="T5">Component 5 to include in query</typeparam>
-            <typeparam name="T6">Component 6 to include in query</typeparam>
-            <typeparam name="T7">Component 7 to include in query</typeparam>
-            <typeparam name="T8">Component 8 to include in query</typeparam>
-            <typeparam name="T9">Component 9 to include in query</typeparam>
-            <typeparam name="T10">Component 10 to include in query</typeparam>
-            <typeparam name="T11">Component 11 to include in query</typeparam>
-            <typeparam name="T12">Component 12 to include in query</typeparam>
-            <typeparam name="T13">Component 13 to include in query</typeparam>
-            <typeparam name="T14">Component 14 to include in query</typeparam>
-            <typeparam name="T15">Component 15 to include in query</typeparam>
-            <param name="q">
-            The instance to execute over every entity. Passed by ref, so changes to the query
-            struct will be persistent. This can allow values from one entity to be accessed by
-            the next entity, or after the entire Execute call is complete.
-            </param>
-            <param name="cursor">Tracks how manu archetypes and chunks were executed in the query. If the number of processed entities exceeds the budget set in
-            the cursor execution will early exit. Passing the same cursor to the same query again will resume at approximately the same position. This is only
-            approximate because new archetypes may be created, or chunks may be added and removed</param>
-            <param name="query">
-            Optional query to filter by. If non-null this <b>must</b> Include all of the component
-            types specified in the type signature of this call!
-            <br /><br />
-            If null a default query will be used, selecting all entities which include the components
-            in the type signature. This query object will be written to the query parameter by ref. It
-            can be used next frame to slightly speed up query execution.
-            </param>
-            <returns>The number of entities discovered by this query</returns>
-        </member>
         <member name="M:Myriad.ECS.Worlds.World.Execute``1(``0,Myriad.ECS.Queries.QueryDescription)">
             <summary>
             Execute a query, selecting entities which match the given <see cref="T:Myriad.ECS.Queries.QueryDescription"/>
@@ -10015,9 +9491,9 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Worlds.World.IQueryCollector.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Worlds.World.IQueryCollector.AddCapacity(System.Int32)">
             <summary>
-            Ensure the collection has capacity to add a certain number of items
+            Inform the collection that a certain amount of items are about to be added. Allowing space to be reserved ahead of time.
             </summary>
         </member>
         <member name="M:Myriad.ECS.Worlds.World.Collect(System.Collections.Generic.List{Myriad.ECS.Entity},Myriad.ECS.Queries.QueryDescription)">
@@ -16359,32 +15835,6 @@
             Apply a cross join to two chunks of entities
             </summary>
         </member>
-        <member name="T:Myriad.ECS.Queries.Cursor">
-            <summary>
-            Keep track of how far through execution a query got, can be used to resume execution at <b>approximately</b> the same point.
-            Some entities may be repeated, and some may be skipped, but if run every frame eventually it will get to every entity.
-            </summary>
-        </member>
-        <member name="F:Myriad.ECS.Queries.Cursor.LastArchetype">
-            <summary>
-            The last archetype that was processed
-            </summary>
-        </member>
-        <member name="F:Myriad.ECS.Queries.Cursor.Chunks">
-            <summary>
-            How many chunks of the last archetype were processed last time this cursor was used
-            </summary>
-        </member>
-        <member name="P:Myriad.ECS.Queries.Cursor.EntityBudget">
-            <summary>
-            Get or set the number of entities queries may process before early exiting
-            </summary>
-        </member>
-        <member name="M:Myriad.ECS.Queries.Cursor.Reset">
-            <summary>
-            Reset this cursor back to an empty state
-            </summary>
-        </member>
         <member name="T:Myriad.ECS.Queries.IChunkFilter">
             <summary>
             Allows filtering out of chunks in a query, skipping processing
@@ -16758,7 +16208,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`1.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`1.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16773,7 +16223,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`2.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`2.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16788,7 +16238,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`3.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`3.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16803,7 +16253,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`4.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`4.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16818,7 +16268,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`5.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`5.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16833,7 +16283,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`6.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`6.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16848,7 +16298,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`7.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`7.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16863,7 +16313,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`8.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`8.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16878,7 +16328,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`9.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`9.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16893,7 +16343,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`10.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`10.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16908,7 +16358,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`11.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`11.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16923,7 +16373,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`12.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`12.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16938,7 +16388,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`13.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`13.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16953,7 +16403,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`14.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`14.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16968,7 +16418,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`15.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`15.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>
@@ -16983,7 +16433,7 @@
             Execute the query for a single entity
             </summary>
         </member>
-        <member name="M:Myriad.ECS.Queries.IQueryCollector`16.EnsureCapacity(System.Int32)">
+        <member name="M:Myriad.ECS.Queries.IQueryCollector`16.AddCapacity(System.Int32)">
             <summary>
             Ensure the collection has capacity to add a certain number of items
             </summary>

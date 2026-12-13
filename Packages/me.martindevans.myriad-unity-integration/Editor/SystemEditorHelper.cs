@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Packages.me.martindevans.myriad_unity_integration.Editor.World;
+using UnityEditor;
 
 namespace Packages.me.martindevans.myriad_unity_integration.Editor
 {
@@ -12,9 +13,7 @@ namespace Packages.me.martindevans.myriad_unity_integration.Editor
 
         static SystemEditorHelper()
         {
-            _editorTypes = (from assembly in AppDomain.CurrentDomain.GetAssemblies()
-                            from type in assembly.GetTypes()
-                            where typeof(IMyriadSystemEditor).IsAssignableFrom(type)
+            _editorTypes = (from type in TypeCache.GetTypesDerivedFrom<IMyriadSystemEditor>()
                             let editor = type
                             let attr = editor.GetCustomAttribute<MyriadSystemEditorAttribute>()
                             where attr != null

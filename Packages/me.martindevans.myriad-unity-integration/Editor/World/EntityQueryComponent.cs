@@ -29,7 +29,7 @@ namespace Packages.me.martindevans.myriad_unity_integration.Editor.World
             _host = (TSim)target.targetObject;
             _builder = new QueryBuilder();
 
-            _componentTypes = typeof(Myriad.ECS.IComponent).GetTypesAssignableTo().ToArray();
+            _componentTypes = TypeCache.GetTypesDerivedFrom<Myriad.ECS.IComponent>().ToArray();
             _included = new("Include", _componentTypes, (b, id) =>
             {
                 b.Include(id);

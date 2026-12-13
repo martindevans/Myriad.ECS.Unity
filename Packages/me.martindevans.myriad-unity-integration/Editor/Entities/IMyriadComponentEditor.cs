@@ -20,9 +20,7 @@ namespace Packages.me.martindevans.myriad_unity_integration.Editor.Entities
 
         static MyriadComponentEditorHelper()
         {
-            _editorTypes = (from assembly in AppDomain.CurrentDomain.GetAssemblies()
-                            from type in assembly.GetTypes()
-                            where typeof(IMyriadComponentEditor).IsAssignableFrom(type)
+            _editorTypes = (from type in TypeCache.GetTypesDerivedFrom<IMyriadComponentEditor>()
                             let editor = type
                             let attr = editor.GetCustomAttribute<MyriadComponentEditorAttribute>()
                             where attr != null
